@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Critter Stories Problem Sets</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      background-color: #fafafa;
+      color: #111;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      justify-items: center;
+      max-width: 900px;
+      margin: 0 auto 24px;
+    }
+
+    .button {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      min-height: 70px;
+      padding: 6px 4px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      line-height: 1.15;
+    }
+
+    .button:hover {
+      background: #f2f2f2;
+      transform: translateY(-1px);
+    }
+
+    .small {
+      font-size: 0.85rem;
+      color: #333;
+    }
+
+    .anchor {
+      display: block;
+      height: 40px;
+      margin-top: 60px;
+      border-top: 1px dashed #ccc;
+    }
+
+    /* App Styles */
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: auto;
+      position: relative;
+      border: none;
+      border-radius: 8px;
+      overflow: hidden;
+      display: block;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .app-header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 4px 8px;
+      background-color: #f5f5f5;
+      border-bottom: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    .app-header-left {
+      text-align: left;
+    }
+
+    .app-header-center {
+      text-align: center;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .app-header-right {
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .as1-controls {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .as1-answer-inputs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .as1-answer-inputs label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    .as1-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-content {
+      font-size: 20px;
+      text-align: center;
+      padding: 20px;
+      line-height: 1.2;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-button {
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: #fff;
+      transition: background 0.2s;
+    }
+
+    .app-button:hover {
+      background: #f2f2f2;
+    }
+
+    .set-buttons {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      justify-items: center;
+      padding: 4px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .set-buttons .app-button {
+      width: 100%;
+      min-height: 70px;
+      box-sizing: border-box;
+    }
+
+    .answer-text {
+      font-style: italic;
+      color: green;
+      font-weight: 500;
+      transition: opacity 0.3s ease-in-out;
+      opacity: 0;
+    }
+
+    .answer-text.visible {
+      opacity: 1;
+    }
+
+    .answer-input {
+      width: 70px;
+      padding: 2px 4px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      text-align: center;
+      transition: background-color 0.2s;
+    }
+
+    .tries-text {
+      font-style: italic;
+      color: green;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Loading Styles */
+    .loading-container {
+      background: #f0f8ff;
+      border: 2px dashed #4a90e2;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px auto;
+      max-width: 600px;
+      text-align: center;
+    }
+
+    .status-message {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .status-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .status-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .status-loading {
+      background: #cce7ff;
+      color: #004085;
+      border: 1px solid #b3d7ff;
+    }
+
+    /* Drawing Template Styles */
+    .drawing-container {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px auto;
+      max-width: 90%;
+    }
+
+    .stage {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+      max-width: 100%;
+    }
+
+    .stage img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      pointer-events: none;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .draw-button {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      border: 1px solid #bbb;
+      background: #f3f3f3;
+      cursor: pointer;
+      width: 70px;
+      text-align: center;
+    }
+
+    .draw-button:hover:not([disabled]) {
+      background: #eaeaea;
+    }
+
+    .draw-button[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .set-buttons {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .drawing-container {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .toolbar {
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div style="text-align:center;">
+    <img src="https://freshstartmath.org/img/CSProblemSetsHeader.png"
+      style="width:80%; max-width:800px; height:auto; border-radius:8px;" alt="Critter Stories illustration" />
+  </div>
+  <br><br>
+
+  <!-- Loading Section -->
+  <div class="loading-container">
+    <div id="loadingStatus">
+      <div class="status-message status-loading">
+        Loading data from Google Sheets...
+      </div>
+    </div>
+    <button class="app-button" onclick="loadAllData()" id="retryButton" style="display: none;">Retry Loading
+      Data</button>
+  </div>
+
+  <!--SECTION BUTTONS START HERE-->
+
+  <div class="grid">
+    <button class="button" onclick="location.href='#as0'">
+      Addition/Subtraction<br><span class="small">Level 0: Story Setups</span>
+    </button>
+    <button class="button" onclick="location.href='#as1'">
+      Addition/Subtraction<br><span class="small">Level 1: Friendly Numbers</span>
+    </button>
+    <button class="button" onclick="location.href='#as2'">
+      Addition/Subtraction<br><span class="small">Level 2: Structured Expressions</span>
+    </button>
+    <button class="button" onclick="location.href='#as3'">
+      Addition/Subtraction<br><span class="small">Level 3: Grade-Level Values</span>
+    </button>
+
+    <button class="button" onclick="location.href='#md0'">
+      Multiplication/Division<br><span class="small">Level 0: Story Setups</span>
+    </button>
+    <button class="button" onclick="location.href='#md1'">
+      Multiplication/Division<br><span class="small">Level 1: Friendly Numbers</span>
+    </button>
+    <button class="button" onclick="location.href='#md2'">
+      Multiplication/Division<br><span class="small">Level 2: Structured Expressions</span>
+    </button>
+    <button class="button" onclick="location.href='#md3'">
+      Multiplication/Division<br><span class="small">Level 3: Grade-Level Values</span>
+    </button>
+  </div>
+
+  Go to "Teacher Resources" for paper copies of problem sets and full solutions.
+  <br><br>
+
+  <br><br><br>
+  <div id="as0" class="anchor"></div>
+  <!-- BEGIN: A/S Level 0 App -->
+  <div class="app-container" id="as0-app">
+    <div id="as0-home">
+      <h2 style="text-align:center; margin:4px 0; font-size:1.1rem;">Critter Stories Level 0: Story Setups</h2>
+      <div class="set-buttons" id="as0-setButtons">
+        <div style="text-align: center; padding: 20px; color: #666;">
+          Data loading... Please wait.
+        </div>
+      </div>
+    </div>
+
+    <div id="as0-viewer" class="hidden">
+      <div class="app-header">
+        <div class="app-header-left">
+          <button class="app-button" onclick="as0GoHome()">Home</button>
+          <button class="app-button" onclick="as0Prev()">Previous</button>
+          <button class="app-button" onclick="as0Next()">Next</button>
+        </div>
+        <div class="app-header-center" id="as0-centerTitle"></div>
+        <div class="app-header-right">
+          <span class="answer-text" id="as0-answerText"></span>
+          <button class="app-button" id="as0-toggleAnswerBtn" onclick="as0ToggleAnswer()">Show Answer</button>
+        </div>
+      </div>
+
+      <div class="app-content" id="as0-content">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    // A/S Level 0 Data and Functions
+    let as0HeaderRow = [];
+    let as0Sets = [];
+    let as0CurrentSetIndex = 0;
+    let as0CurrentItemIndex = 0;
+    let as0AnswerVisible = false;
+
+    // Google Sheets API Configuration
+    // const API_KEY = 'AIzaSyAnwZRh6MeHMegTDPTYlGGEJnTjT3C5qeg'; // API KEY
+
+    // Load data from Google Sheets using Sheets API v4
+    async function loadSheetData(sheetId, sheetName) {
+
+      // Replace with your actual Spreadsheet ID
+      const spreadSheetId = '1YiwIl62gMsl7cWCBLFeT-iwmdulT0f7V0jiEuFZ8Xbs';
+
+      // Replace with your API Key
+      const API_KEY = 'AIzaSyAnwZRh6MeHMegTDPTYlGGEJnTjT3C5qeg';
+
+      // Construct the URL for Google Sheets API v4
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${sheetName}?key=${API_KEY}`;
+
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to load data: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.values;
+    }
+
+    // Load Level 0 data
+    async function loadAS0Data() {
+      const statusDiv = document.getElementById('loadingStatus');
+
+      try {
+        statusDiv.innerHTML = '<div class="status-message status-loading">Loading Level 0 data from MASTERCOPY spreadsheet...</div>';
+
+        const jsonData = await loadSheetData('1YiwIl62gMsl7cWCBLFeT-iwmdulT0f7V0jiEuFZ8Xbs', 'AS_Level0');
+
+        if (jsonData.length === 0) {
+          throw new Error('No data returned from spreadsheet');
+        }
+
+        // Process data according to original App Script logic
+        const MAX_SETS = 16;
+        const START_COL = 1; // B column (0-indexed)
+        const STEP = 3;
+        const HEADER_ROW = 0;
+        const DATA_START_ROW = 1;
+
+        as0HeaderRow = [];
+        as0Sets = [];
+
+        for (let i = 0; i < MAX_SETS; i++) {
+          const col = START_COL + i * STEP;
+          if (col >= jsonData[0].length) break;
+
+          as0HeaderRow.push(jsonData[HEADER_ROW][col] || '');
+
+          const rows = [];
+          for (let r = DATA_START_ROW; r < jsonData.length; r++) {
+            const problem = jsonData[r] && jsonData[r][col];
+            const answer = jsonData[r] && jsonData[r][col + 1];
+
+            if (problem && problem !== "") {
+              rows.push({ problem, answer });
+            }
+          }
+          as0Sets.push(rows);
+        }
+
+        console.log('Level 0 data loaded:', as0Sets);
+        initAS0App();
+        return true;
+      } catch (error) {
+        console.error('Error loading Level 0 data:', error);
+        statusDiv.innerHTML = `<div class="status-message status-error">Error loading Level 0 data: ${error.message}</div>`;
+        document.getElementById('retryButton').style.display = 'inline-block';
+        return false;
+      }
+    }
+
+    function initAS0App() {
+      const btns = document.getElementById("as0-setButtons");
+      btns.innerHTML = '';
+
+      if (as0Sets.length === 0) {
+        btns.innerHTML = '<div style="text-align: center; padding: 20px; color: #666;">No data available</div>';
+        return;
+      }
+
+      for (let i = 0; i < as0Sets.length; i++) {
+        const b = document.createElement("button");
+        b.className = "app-button";
+        b.innerText = as0SetTitleFor(i);
+        b.onclick = () => as0LoadSet(i);
+        btns.appendChild(b);
+      }
+    }
+
+    function as0SetTitleFor(i) {
+      const h = as0HeaderRow[i];
+      return h && String(h).trim() ? String(h).trim() : "Set " + (i + 1);
+    }
+
+    function as0LoadSet(i) {
+      as0CurrentSetIndex = i;
+      as0CurrentItemIndex = 0;
+      as0AnswerVisible = false;
+      document.getElementById("as0-home").classList.add("hidden");
+      document.getElementById("as0-viewer").classList.remove("hidden");
+      as0UpdateTitle();
+      as0Render();
+    }
+
+    function as0Render() {
+      const s = as0Sets[as0CurrentSetIndex];
+      const item = s[as0CurrentItemIndex];
+      document.getElementById("as0-content").innerText = item.problem || "(empty)";
+      as0HideAnswer();
+    }
+
+    function as0UpdateTitle() {
+      document.getElementById("as0-centerTitle").innerText =
+        "LEVEL 0 (STORY SETUPS): " + as0SetTitleFor(as0CurrentSetIndex).toUpperCase();
+    }
+
+    function as0Next() {
+      const s = as0Sets[as0CurrentSetIndex];
+      if (as0CurrentItemIndex < s.length - 1) {
+        as0CurrentItemIndex++;
+        as0Render();
+      }
+    }
+
+    function as0Prev() {
+      if (as0CurrentItemIndex > 0) {
+        as0CurrentItemIndex--;
+        as0Render();
+      }
+    }
+
+    function as0GoHome() {
+      document.getElementById("as0-viewer").classList.add("hidden");
+      document.getElementById("as0-home").classList.remove("hidden");
+    }
+
+    function as0ToggleAnswer() {
+      if (as0AnswerVisible) {
+        as0HideAnswer();
+      } else {
+        as0ShowAnswer();
+      }
+    }
+
+    function as0ShowAnswer() {
+      const item = as0Sets[as0CurrentSetIndex][as0CurrentItemIndex];
+      const text = item.answer ? String(item.answer) : "(no answer)";
+      const answerEl = document.getElementById("as0-answerText");
+      answerEl.textContent = text;
+      answerEl.classList.add("visible");
+      document.getElementById("as0-toggleAnswerBtn").innerText = "Hide Answer";
+      as0AnswerVisible = true;
+    }
+
+    function as0HideAnswer() {
+      const answerEl = document.getElementById("as0-answerText");
+      answerEl.textContent = "";
+      answerEl.classList.remove("visible");
+      document.getElementById("as0-toggleAnswerBtn").innerText = "Show Answer";
+      as0AnswerVisible = false;
+    }
+  </script>
+  <!-- END: A/S Level 0 App -->
+
+  <!--BEGIN: ADD/SUBTRACT DRAWING TEMPLATE FOR LEVEL 0-->
+  <div class="drawing-container">
+    <div class="stage" id="stage">
+      <img id="baseImage" src="https://freshstartmath.org/img/ASLevel0pic.png" alt="Drawable base image" />
+      <canvas id="ink"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <button class="draw-button" id="drawBtn">Draw</button>
+      <button class="draw-button" id="stopBtn" disabled>Stop</button>
+      <button class="draw-button" id="clearBtn">Clear</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const img = document.getElementById('baseImage');
+      const canvas = document.getElementById('ink');
+      const ctx = canvas.getContext('2d');
+      const drawBtn = document.getElementById('drawBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      let drawingEnabled = false;
+      let isDrawing = false;
+      const strokeStyle = '#000';
+      const lineWidthCssPx = 7;
+
+      function sizeCanvasToImage() {
+        const rect = img.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidthCssPx;
+      }
+
+      function getLocalPoint(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+      }
+
+      function startStroke(evt) {
+        if (!drawingEnabled) return;
+        isDrawing = true;
+        canvas.setPointerCapture?.(evt.pointerId);
+        const { x, y } = getLocalPoint(evt);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        evt.preventDefault();
+      }
+
+      function moveStroke(evt) {
+        if (!isDrawing) return;
+        const { x, y } = getLocalPoint(evt);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        evt.preventDefault();
+      }
+
+      function endStroke(evt) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        ctx.closePath();
+        evt.preventDefault();
+      }
+
+      function setDrawing(on) {
+        drawingEnabled = on;
+        canvas.style.pointerEvents = on ? 'auto' : 'none';
+        drawBtn.disabled = on;
+        stopBtn.disabled = !on;
+      }
+
+      drawBtn.addEventListener('click', () => setDrawing(true));
+      stopBtn.addEventListener('click', () => {
+        setDrawing(false);
+        isDrawing = false;
+        ctx.closePath();
+      });
+      clearBtn.addEventListener('click', () => {
+        const rect = img.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+      });
+
+      canvas.addEventListener('pointerdown', startStroke);
+      canvas.addEventListener('pointermove', moveStroke);
+      window.addEventListener('pointerup', endStroke);
+      window.addEventListener('pointercancel', endStroke);
+      window.addEventListener('pointerleave', endStroke);
+
+      function init() {
+        sizeCanvasToImage();
+      }
+      if (img.complete) init();
+      else img.addEventListener('load', init, { once: true });
+
+      window.addEventListener('resize', sizeCanvasToImage);
+    })();
+  </script>
+  <!--END DRAWING TEMPLATE FOR A/S LEVEL 0-->
+
+  <br><br><br><br><br>
+  <div id="as1" class="anchor"></div>
+  <!-- BEGIN: A/S Level 1 App -->
+  <div class="app-container" id="as1-app">
+    <div id="as1-home">
+      <h2 style="text-align:center; margin:4px 0; font-size:1.1rem;">Critter Stories Level 1: Friendly Numbers</h2>
+      <div class="set-buttons" id="as1-setButtons">
+        <div style="text-align: center; padding: 20px; color: #666;">
+          Data loading... Please wait.
+        </div>
+      </div>
+    </div>
+
+    <div id="as1-viewer" class="hidden">
+      <div class="app-header">
+        <div class="app-header-left">
+          <button class="app-button" onclick="as1GoHome()">Home</button>
+          <button class="app-button" onclick="as1Prev()">Previous</button>
+          <button class="app-button" onclick="as1Next()">Next</button>
+        </div>
+        <div class="app-header-center" id="as1-centerTitle"></div>
+        <div class="app-header-right as1-controls">
+          <div class="as1-answer-inputs">
+            <label for="as1-valueInput">
+              <span>Value:</span>
+              <input id="as1-valueInput" class="answer-input" type="text" />
+            </label>
+            <label for="as1-unitInput">
+              <span>Unit:</span>
+              <input id="as1-unitInput" class="answer-input" type="text" />
+            </label>
+          </div>
+          <div class="as1-actions">
+            <button class="app-button" id="as1-checkBtn" onclick="as1CheckAnswer()">Check Answer</button>
+            <span class="tries-text" id="as1-triesText"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-content" id="as1-content">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    // A/S Level 1 Data and Functions
+    let as1HeaderRow = [];
+    let as1Sets = [];
+    let as1CurrentSetIndex = 0;
+    let as1CurrentItemIndex = 0;
+    let as1Tries = 0;
+
+    // Load Level 1 data
+    async function loadAS1Data() {
+      const statusDiv = document.getElementById('loadingStatus');
+
+      try {
+        statusDiv.innerHTML = '<div class="status-message status-loading">Loading Level 1 data from PRINT spreadsheet...</div>';
+
+        const jsonData = await loadSheetData('1YiwIl62gMsl7cWCBLFeT-iwmdulT0f7V0jiEuFZ8Xbs', 'AS_Levels1and2');
+
+        if (jsonData.length === 0) {
+          throw new Error('No data returned from spreadsheet');
+        }
+
+        // Process data according to original App Script logic
+        const MAX_SETS = 16;
+        const START_COL = 1; // B column (0-indexed)
+        const STEP = 5;
+        const HEADER_ROW = 0;
+        const DATA_START_ROW = 1;
+
+        as1HeaderRow = [];
+        as1Sets = [];
+
+        for (let i = 0; i < MAX_SETS; i++) {
+          const col = START_COL + i * STEP;
+          if (col >= jsonData[0].length) break;
+
+          as1HeaderRow.push(jsonData[HEADER_ROW][col] || '');
+
+          const rows = [];
+          for (let r = DATA_START_ROW; r < jsonData.length; r++) {
+            const problem = jsonData[r] && jsonData[r][col];
+            const value = jsonData[r] && jsonData[r][col + 1];
+            const unit = jsonData[r] && jsonData[r][col + 3];
+
+            if (problem && problem !== "") {
+              // Parse comma-separated values and units
+              const valueStr = (value || "").trim();
+              const unitStr = (unit || "").trim();
+              
+              // Split by comma and trim each value
+              const acceptedValues = valueStr ? valueStr.split(',').map(v => v.trim()).filter(v => v !== "") : [];
+              const acceptedUnits = unitStr ? unitStr.split(',').map(u => u.trim().toLowerCase()).filter(u => u !== "") : [];
+              
+              rows.push({
+                problem,
+                value: valueStr,
+                unit: unitStr,
+                acceptedValues: acceptedValues,
+                acceptedUnits: acceptedUnits
+              });
+            }
+          }
+          as1Sets.push(rows);
+        }
+
+        console.log('Level 1 data loaded:', as1Sets);
+        initAS1App();
+        return true;
+      } catch (error) {
+        console.error('Error loading Level 1 data:', error);
+        statusDiv.innerHTML = `<div class="status-message status-error">Error loading Level 1 data: ${error.message}</div>`;
+        document.getElementById('retryButton').style.display = 'inline-block';
+        return false;
+      }
+    }
+
+    function initAS1App() {
+      const btns = document.getElementById("as1-setButtons");
+      btns.innerHTML = '';
+
+      if (as1Sets.length === 0) {
+        btns.innerHTML = '<div style="text-align: center; padding: 20px; color: #666;">No data available</div>';
+        return;
+      }
+
+      for (let i = 0; i < as1Sets.length; i++) {
+        const b = document.createElement("button");
+        b.className = "app-button";
+        b.innerText = as1SetTitleFor(i);
+        b.onclick = () => as1LoadSet(i);
+        btns.appendChild(b);
+      }
+    }
+
+    function as1SetTitleFor(i) {
+      const h = as1HeaderRow[i];
+      console.log(i);
+      return h && String(h).trim() ? String(h).trim() : "Set " + (i + 1);
+    }
+
+    function as1LoadSet(i) {
+      as1CurrentSetIndex = i;
+      as1CurrentItemIndex = 0;
+      as1Tries = 0;
+      document.getElementById("as1-home").classList.add("hidden");
+      document.getElementById("as1-viewer").classList.remove("hidden");
+      as1UpdateTitle();
+      as1Render();
+    }
+
+    function as1Render() {
+      const s = as1Sets[as1CurrentSetIndex];
+      const item = s[as1CurrentItemIndex];
+      document.getElementById("as1-content").innerText = item.problem || "(empty)";
+      as1ClearInputs();
+    }
+
+    function as1UpdateTitle() {
+      document.getElementById("as1-centerTitle").innerText =
+        "LEVEL 1 (FRIENDLY NUMBERS): " + as1SetTitleFor(as1CurrentSetIndex).toUpperCase();
+    }
+
+    function as1Next() {
+      const s = as1Sets[as1CurrentSetIndex];
+      if (as1CurrentItemIndex < s.length - 1) {
+        as1CurrentItemIndex++;
+        as1Render();
+      }
+    }
+
+    function as1Prev() {
+      if (as1CurrentItemIndex > 0) {
+        as1CurrentItemIndex--;
+        as1Render();
+      }
+    }
+
+    function as1GoHome() {
+      document.getElementById("as1-viewer").classList.add("hidden");
+      document.getElementById("as1-home").classList.remove("hidden");
+    }
+
+    function as1ClearInputs() {
+      document.getElementById("as1-valueInput").value = "";
+      document.getElementById("as1-unitInput").value = "";
+      document.getElementById("as1-valueInput").style.backgroundColor = "";
+      document.getElementById("as1-unitInput").style.backgroundColor = "";
+      document.getElementById("as1-checkBtn").style.display = "inline-block";
+      document.getElementById("as1-triesText").style.display = "none";
+      document.getElementById("as1-triesText").innerText = "";
+    }
+
+    function as1CheckAnswer() {
+      as1Tries++;
+      const item = as1Sets[as1CurrentSetIndex][as1CurrentItemIndex];
+      const valueInput = document.getElementById("as1-valueInput");
+      const unitInput = document.getElementById("as1-unitInput");
+
+      const userValue = valueInput.value.trim();
+      const userUnit = unitInput.value.trim().toLowerCase();
+
+      let valueCorrect = false;
+      let unitCorrect = false;
+
+      // Check if user value matches any of the accepted values
+      if (item.acceptedValues && item.acceptedValues.length > 0) {
+        valueCorrect = item.acceptedValues.includes(userValue);
+      } else {
+        // Fallback for backward compatibility (single value without comma)
+        valueCorrect = userValue === (item.value || "").trim();
+      }
+
+      // Check if user unit matches any of the accepted units
+      if (item.acceptedUnits && item.acceptedUnits.length > 0) {
+        unitCorrect = item.acceptedUnits.includes(userUnit);
+      } else {
+        // Fallback for backward compatibility (single unit without comma)
+        unitCorrect = userUnit === (item.unit || "").trim().toLowerCase();
+      }
+
+      if (valueCorrect) {
+        valueInput.style.backgroundColor = "#b6f2b6";
+      } else {
+        valueInput.style.backgroundColor = "#f7b3b3";
+      }
+
+      if (unitCorrect) {
+        unitInput.style.backgroundColor = "#b6f2b6";
+      } else {
+        unitInput.style.backgroundColor = "#f7b3b3";
+      }
+
+      if (valueCorrect && unitCorrect) {
+        const triesText = document.getElementById("as1-triesText");
+        const label = as1Tries === 1 ? "1 try" : as1Tries + " tries";
+        triesText.innerText = label + " ☑️";
+        triesText.style.display = "inline";
+        document.getElementById("as1-checkBtn").style.display = "none";
+      }
+    }
+
+    // Load all data when page loads
+    async function loadAllData() {
+      const statusDiv = document.getElementById('loadingStatus');
+      document.getElementById('retryButton').style.display = 'none';
+
+      const level0Success = await loadAS0Data();
+      const level1Success = await loadAS1Data();
+
+      if (level0Success && level1Success) {
+        statusDiv.innerHTML = '<div class="status-message status-success">All data loaded successfully!</div>';
+        setTimeout(() => {
+          document.querySelector('.loading-container').style.display = 'none';
+        }, 2000);
+      } else {
+        statusDiv.innerHTML = '<div class="status-message status-error">Some data failed to load. Please check your connection and try again.</div>';
+        document.getElementById('retryButton').style.display = 'inline-block';
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function () {
+      loadAllData();
+    });
+  </script>
+  <!-- END: A/S Level 1 App -->
+
+  <!--BEGIN DRAWING TEMPLATE FOR A/S LEVEL 1-->
+  <div class="drawing-container">
+    <div class="stage" id="stage1">
+      <img id="baseImage1" src="https://freshstartmath.org/img/ASLevel0pic.png" alt="Drawable base image" />
+      <canvas id="ink1"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <button class="draw-button" id="drawBtn1">Draw</button>
+      <button class="draw-button" id="stopBtn1" disabled>Stop</button>
+      <button class="draw-button" id="clearBtn1">Clear</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const img = document.getElementById('baseImage1');
+      const canvas = document.getElementById('ink1');
+      const ctx = canvas.getContext('2d');
+      const drawBtn = document.getElementById('drawBtn1');
+      const stopBtn = document.getElementById('stopBtn1');
+      const clearBtn = document.getElementById('clearBtn1');
+
+      let drawingEnabled = false;
+      let isDrawing = false;
+      const strokeStyle = '#000';
+      const lineWidthCssPx = 7;
+
+      function sizeCanvasToImage() {
+        const rect = img.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidthCssPx;
+      }
+
+      function getLocalPoint(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+      }
+
+      function startStroke(evt) {
+        if (!drawingEnabled) return;
+        isDrawing = true;
+        canvas.setPointerCapture?.(evt.pointerId);
+        const { x, y } = getLocalPoint(evt);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        evt.preventDefault();
+      }
+
+      function moveStroke(evt) {
+        if (!isDrawing) return;
+        const { x, y } = getLocalPoint(evt);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        evt.preventDefault();
+      }
+
+      function endStroke(evt) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        ctx.closePath();
+        evt.preventDefault();
+      }
+
+      function setDrawing(on) {
+        drawingEnabled = on;
+        canvas.style.pointerEvents = on ? 'auto' : 'none';
+        drawBtn.disabled = on;
+        stopBtn.disabled = !on;
+      }
+
+      drawBtn.addEventListener('click', () => setDrawing(true));
+      stopBtn.addEventListener('click', () => {
+        setDrawing(false);
+        isDrawing = false;
+        ctx.closePath();
+      });
+      clearBtn.addEventListener('click', () => {
+        const rect = img.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+      });
+
+      canvas.addEventListener('pointerdown', startStroke);
+      canvas.addEventListener('pointermove', moveStroke);
+      window.addEventListener('pointerup', endStroke);
+      window.addEventListener('pointercancel', endStroke);
+      window.addEventListener('pointerleave', endStroke);
+
+      function init() {
+        sizeCanvasToImage();
+      }
+      if (img.complete) init();
+      else img.addEventListener('load', init, { once: true });
+
+      window.addEventListener('resize', sizeCanvasToImage);
+    })();
+  </script>
+  <!--END DRAWING TEMPLATE FOR A/S LEVEL 1-->
+
+  <br><br><br>
+
+  Print paper copies of Level 0 sets by <a
+    href="https://docs.google.com/spreadsheets/d/1_uAOgnZoSgfb_YFkWmbrrb2Nk52h6XOoKXFHhSj-qiE/export?format=pdf&gid=585443078&size=letter&portrait=true&scale=1&top_margin=0.7&bottom_margin=0.7&left_margin=0.7&right_margin=0.7">clicking
+    here</a>.
+
+  <div id="as2" class="anchor"></div>
+  <div id="as3" class="anchor"></div>
+  <div id="md0" class="anchor"></div>
+  <div id="md1" class="anchor"></div>
+  <div id="md2" class="anchor"></div>
+  <div id="md3" class="anchor"></div>
+
+</body>
+
+</html>
